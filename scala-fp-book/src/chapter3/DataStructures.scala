@@ -14,8 +14,8 @@ object DataStructures extends App {
     }
 
     def product(ints: MyList[Int]): Double = ints match {
-      case Nil          => 1.0
-      case Cons(x, xs)  => x * product(xs)
+      case Nil         => 1.0
+      case Cons(x, xs) => x * product(xs)
     }
 
     // Exercise - 3.2
@@ -55,6 +55,19 @@ object DataStructures extends App {
       case Cons(h, t) => Cons(h, append(t, a2))
     }
 
+    // Folding is actually a way of generalizing the function application with a fallback value
+    // Exercise - 3.7 --> .foldRight() always needs to traverse the whole list, there is no exit condition
+    def foldRight[A, B](as: MyList[A], z: B)(f: (A, B) => B): B = as match {
+      case Nil         => z
+      case Cons(x, xs) => f(x, foldRight(xs, z)(f))
+    }
+
+    def product2(ns: MyList[Double]) = foldRight(ns, 1.0)(_ * _)
+    def sum2(ns: MyList[Int])        = foldRight(ns, 0)((x, y) => x + y)
+
+    // Exercise - 3.8
+    def length[A](ns: MyList[A]) = foldRight(ns, 0)((_, acc: Int) => acc + 1)
+
     def apply[A](as: A*): MyList[A] =
       if (as.isEmpty) Nil
       else Cons(as.head, apply(as.tail: _*))
@@ -69,4 +82,5 @@ object DataStructures extends App {
   println(MyList.dropWhile(myList)(x => x < 4))
   println(MyList.dropWhile(myList)(x => x > 0))
   println(MyList.init(myList))
+  println(MyList.length(myList))
 }

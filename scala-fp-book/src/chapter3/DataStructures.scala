@@ -66,7 +66,7 @@ object DataStructures extends App {
     def sum2(ns: MyList[Int])        = foldRight(ns, 0)((x, y) => x + y)
 
     // Exercise - 3.8
-    def length[A](ns: MyList[A]) = foldRight(ns, 0)((_, acc) => acc + 1)
+    def length[A](ns: MyList[A]): Int = foldRight(ns, 0)((_, acc) => acc + 1)
 
     def apply[A](as: A*): MyList[A] =
       if (as.isEmpty) Nil

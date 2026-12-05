@@ -1,5 +1,7 @@
 package book.chapter3
 
+import scala.annotation.tailrec
+
 // Chapter 3
 // Covariant [+A] ==> If Dog extends Animal; List[Dog] extends List[Animal]
 object DataStructures extends App {
@@ -62,11 +64,26 @@ object DataStructures extends App {
       case Cons(x, xs) => f(x, foldRight(xs, z)(f))
     }
 
+    // Exercise - 3.10
+    @tailrec
+    def foldLeft[A, B](as: MyList[A], z: B)(f: (B, A) => B): B = as match {
+      case Nil => z
+      case Cons(x, xs) => foldLeft(xs, f(z, x))(f)
+    }
+
+    // Exercise - 3.9
+    def length[A](ns: MyList[A]): Int = foldRight(ns, 0)((_, acc) => acc + 1)
+
     def product2(ns: MyList[Double]) = foldRight(ns, 1.0)(_ * _)
     def sum2(ns: MyList[Int])        = foldRight(ns, 0)((x, y) => x + y)
 
-    // Exercise - 3.8
-    def length[A](ns: MyList[A]): Int = foldRight(ns, 0)((_, acc) => acc + 1)
+    // Exercise - 3.11
+    def product3(ns: MyList[Double]) = foldLeft(ns, 1.0)(_ * _)
+    def sum3(ns: MyList[Int]) = foldLeft(ns, 0)(_ + _)
+    def length2[A](ns: MyList[A]): Int = foldLeft(ns, 0)((acc, _) => acc + 1)
+
+    // Exercise 3.12
+    def reverse[A](ns: MyList[A]) = foldLeft(ns, Nil: MyList[A])((acc, x) => Cons(x, acc))
 
     def apply[A](as: A*): MyList[A] =
       if (as.isEmpty) Nil
@@ -83,4 +100,7 @@ object DataStructures extends App {
   println(MyList.dropWhile(myList)(x => x > 0))
   println(MyList.init(myList))
   println(MyList.length(myList))
+
+  println(MyList.foldLeft(myList, 0)(_ - _))
+  println(MyList.reverse(myList))
 }

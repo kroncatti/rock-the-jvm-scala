@@ -1,0 +1,10 @@
+[
+  {
+    "label": "sbt runMain (this file)",
+    "command": ".zed/run-main.sh",
+    "args": ["$ZED_RELATIVE_FILE", "$ZED_ROW"],
+    "cwd": "$ZED_WORKTREE_ROOT",
+    "reveal": "always",
+    "tags": ["scala-main"]
+  }
+]

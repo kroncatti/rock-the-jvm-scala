@@ -67,7 +67,7 @@ object DataStructures extends App {
     // Exercise - 3.10
     @tailrec
     def foldLeft[A, B](as: MyList[A], z: B)(f: (B, A) => B): B = as match {
-      case Nil => z
+      case Nil         => z
       case Cons(x, xs) => foldLeft(xs, f(z, x))(f)
     }
 
@@ -78,12 +78,36 @@ object DataStructures extends App {
     def sum2(ns: MyList[Int])        = foldRight(ns, 0)((x, y) => x + y)
 
     // Exercise - 3.11
-    def product3(ns: MyList[Double]) = foldLeft(ns, 1.0)(_ * _)
-    def sum3(ns: MyList[Int]) = foldLeft(ns, 0)(_ + _)
+    def product3(ns: MyList[Double])   = foldLeft(ns, 1.0)(_ * _)
+    def sum3(ns: MyList[Int])          = foldLeft(ns, 0)(_ + _)
     def length2[A](ns: MyList[A]): Int = foldLeft(ns, 0)((acc, _) => acc + 1)
 
     // Exercise 3.12
     def reverse[A](ns: MyList[A]) = foldLeft(ns, Nil: MyList[A])((acc, x) => Cons(x, acc))
+
+    // Exercise 3.13 --> foldRight is not stack safe, but if we implement in terms of foldLeft, it becomes safe
+    def foldRightSafe[A, B](as: MyList[A], z: B)(f: (A, B) => B): B = foldLeft(reverse(as), z)((x, y) => f(y, x))
+
+    // Exercise 3.14
+    def appendSafe[A](a1: MyList[A], a2: MyList[A]): MyList[A] = foldRightSafe(a1, a2)(Cons(_, _))
+
+    // Exercise 3.16
+    def addOne(ns: MyList[Int]): MyList[Int] = foldRight(ns, Nil: MyList[Int])((x, acc) => Cons(x + 1, acc))
+
+    // Exercise 3.17
+    def toString(ns: MyList[Double]): MyList[String] =
+      foldRight(ns, Nil: MyList[String])((x, acc) => Cons(x.toString(), acc))
+
+    // Exercise 3.18
+    def map[A, B](as: MyList[A])(f: A => B): MyList[B] = foldRightSafe(as, Nil: MyList[B])((x, acc) => Cons(f(x), acc))
+
+    // Exercise 3.19
+    def filter[A](as: MyList[A])(f: A => Boolean): MyList[A] =
+      foldRightSafe(as, Nil: MyList[A])((elem, acc) => if (f(elem)) Cons(elem, acc) else acc)
+
+    // Exercise 3.20
+    def flatMap[A, B](as: MyList[A])(f: A => MyList[B]): MyList[B] =
+      foldRightSafe(as, Nil: MyList[B])((x, acc) => appendSafe(f(x), acc))
 
     def apply[A](as: A*): MyList[A] =
       if (as.isEmpty) Nil
@@ -103,4 +127,14 @@ object DataStructures extends App {
 
   println(MyList.foldLeft(myList, 0)(_ - _))
   println(MyList.reverse(myList))
+  println("Separator")
+  println(MyList.addOne(myList))
+
+  private val myDoubleList = MyList(1.0, 2.4, 5.2)
+  println(MyList.toString(myDoubleList))
+  println(MyList.map(myDoubleList)(_ + 1))
+
+  println("separator")
+  println(MyList.filter(myList)(_ % 2 == 0))
+  println(MyList.flatMap(myList)(x => MyList(x, x + 1)))
 }

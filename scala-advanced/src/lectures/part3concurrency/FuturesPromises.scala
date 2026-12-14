@@ -84,10 +84,10 @@ object FuturesPromises extends App {
 
   // fallbacks
   val myProfile = SocialNetwork.fetchProfile("test").recover {
-    case e: Throwable => Profile("fb.id.0-dummy", "Forever alone")
+    case e: Throwable => Profile("fb.id.0-dummy", "Forever alone") // => Profile
   }
 
   val myProfileWithNewFetch = SocialNetwork.fetchProfile("test").recoverWith {
-    case e: Throwable => SocialNetwork.fetchProfile("fb.id.0-dummy")
+    case e: Throwable => SocialNetwork.fetchProfile("fb.id.0-dummy") // => Future[Profile]
   }
 }

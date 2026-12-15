@@ -1,8 +1,10 @@
-ThisBuild / scalaVersion := "2.13.16"
+ThisBuild / scalaVersion := "2.13.18"
 
 lazy val commonSettings = Seq(
   Compile / scalaSource := baseDirectory.value / "src",
   // Run each program in its own JVM, so sbt waits for it to exit (threads included)
+  libraryDependencies +=
+    "org.scala-lang.modules" %% "scala-parallel-collections" % "1.3.0",
   fork := true
 )
 
